@@ -12,3 +12,9 @@ Tijdens dit vak heb ik veel ideeën en dingen bedacht/uitgewerkt. Om te bepalen 
 - Won't have
 
 <img src="./img/moscow-methode.png" alt="Foto van mijn moscow">
+
+## Data Lifecycle Diagram
+
+Dit is een data lifecycle diagram die ik heb gemaakt om te laten zien hoe mijn website globaal zijn data gebruikt en verspreid tussen gebruikers.
+
+<img src="./img/diagram.png" alt="Data Lifecycle Diagram">
