@@ -1,6 +1,6 @@
 ## Project opzet
 
-Ik ben als eerste bezig gegaan met de basis die ik voor elk project op heb gezet deze minor, een simpele express server. 
+Ik ben als eerste bezig gegaan met de basis die ik voor elk project op heb gezet deze minor, een simpele express server met een socker.io connectie. Hierbij heb ik voor nu 1 event die de spelers aanmaakt en hun movement update maar de code daarvoor leg ik zo uit. Hieronder dus eerst de code voor mijn server
 
 ```js
 import express from 'express';
@@ -34,6 +34,8 @@ De code is redelijk straight forward en maakt gebruikt van een mappenstructuur m
 │   │   ├── index.ejs
 │   ├── partials
 │   │   ├── head.ejs
+├── events
+│   ├── **/*.js
 ├── public
 │   ├── css
 │   │   ├── **/*.css
@@ -51,4 +53,6 @@ De code is redelijk straight forward en maakt gebruikt van een mappenstructuur m
 ```
 
 Hierna heb ik mij bezig gehouden met het opzetten van een html canvas om hier met JavaScript een paar blokjes in te genereren. 
+
+
 
