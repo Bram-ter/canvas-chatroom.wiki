@@ -1,6 +1,6 @@
 ## Week 2
 
-Ik ben als eerste bezig gegaan met de basis die ik voor elk project op heb gezet deze minor, een simpele express server met een socker.io connectie. Hierbij heb ik voor nu 1 event die de spelers aanmaakt en hun movement update maar de code daarvoor leg verder op de pagina uit. 
+Nadat ik vorige week goed na heb kunnen denken over wat ik wilde gaan maken. Ben ik als eerste bezig gegaan met de basis die ik voor de meeste projecten deze minor op heb gezet, een simpele express server met een socket.io connectie. Hierbij heb ik voor nu 1 event die de spelers aanmaakt en hun movement update maar de code daarvoor leg verder op de pagina uit. 
 
 Hieronder dus eerst de code voor mijn server:
 
