@@ -16,7 +16,7 @@ Ik ben als eerste bezig gegaan met het opzetten van een html canvas om hier met 
 
 <img src="./img/maze.png" alt="foto van een voorbeeld van een doolhof">
 
-Voorbeeld van [https://www.the-art-of-web.com](https://www.the-art-of-web.com/javascript/maze-game/)
+Voorbeeld van [https://www.the-art-of-web.com/javascript/maze-game/](https://www.the-art-of-web.com/javascript/maze-game/)
 
 ### 4 player gauntlet like game
 
@@ -24,7 +24,7 @@ Voorbeeld van [https://www.the-art-of-web.com](https://www.the-art-of-web.com/ja
 
 <img src="./img/gauntletgame.png" alt="foto van een 4 speler competitive game">
 
-Voorbeeld van [https://www.raspberrypi.com](https://www.raspberrypi.com/news/code-gauntlets-four-player-co-op-mode-wireframe-39/)
+Voorbeeld van [https://www.raspberrypi.com/news/code-gauntlets-four-player-co-op-mode-wireframe-39/](https://www.raspberrypi.com/news/code-gauntlets-four-player-co-op-mode-wireframe-39/)
 
 
 ### Bomberman like game
