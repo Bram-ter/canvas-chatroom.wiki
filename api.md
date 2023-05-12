@@ -37,7 +37,7 @@ const home = (req, res) => {
 export default home; 
 ```
 
-In de volgende code in mijn controller doe ik een fetch request naar de apiUrl, deze komt vervolgens terug als een lelijke XML met veel overbodige data. Om een XML om te zetten naar een JSON heb ik een node module gebruikt die hem voor mij omzet. Na het omzetten kreeg ik de volgende table terug:
+In de volgende code in mijn controller doe ik een fetch request naar de apiUrl, deze komt vervolgens terug als een lelijke XML met veel overbodige data. Om een XML om te zetten naar een JSON heb ik een node module gebruikt die hem voor mij omzet `xml2js`. Na het omzetten kreeg ik de volgende table terug:
 
 ```json
 {

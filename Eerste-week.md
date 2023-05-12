@@ -35,3 +35,8 @@ Voorbeeld van [https://www.raspberrypi.com/news/code-gauntlets-four-player-co-op
 
 Voorbeeld van [https://spele.nl/](https://spele.nl/)
 
+### MoSCoW methode
+
+<img src="./img/moscow-methode.png" alt="Foto van mijn moscow">
+
+
