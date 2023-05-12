@@ -151,7 +151,7 @@ socket.on('playerDisconnected', (id) => {
 });
 ```
 
-En nu een paar sockets. 
+Dit zijn uiteindelijk de sockets die aan het einde van deze week heb geschreven. 
 
 - De `playerMoved` socket luistert naar de `playerMoved` socket event die de server verstuurd. Hierbij word de positie van de speler aangepast met de x en y waardes die de server meegeeft. 
 - De `allPlayers` socket luistert naar de `allPlayers` socket event die de server verstuurd. Hierbij word de `players` variabel aangepast naar de data die de server meegeeft. 
