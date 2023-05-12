@@ -25,5 +25,30 @@ io.on('connection', (socket, players, nextPlayerIndex) => {
 server.listen(port, () => console.info(`App listening on port ${port}`));
 ```
 
+De code is redelijk straight forward en maakt gebruikt van een mappenstructuur met een routes en controllers. Ook gebruik ik EJS als templating engine, en gebruik ik een `public` map voor alle static assets. Mijn bestandstructuur ziet er als volgend uit.
+
+```bash
+├── app.js
+├── views
+│   ├── pages
+│   │   ├── index.ejs
+│   ├── partials
+│   │   ├── head.ejs
+├── public
+│   ├── css
+│   │   ├── **/*.css
+│   ├── js
+│   │   ├── client.js
+│   │   ├── modules
+│   │   │   ├── **/*.js
+│   ├── fonts
+├── node_modules
+├── README.md
+├── LICENSE
+├── package.json
+├── package-lock.json 
+└── .gitignore
+```
+
 Hierna heb ik mij bezig gehouden met het opzetten van een html canvas om hier met JavaScript een paar blokjes in te genereren. 
 
