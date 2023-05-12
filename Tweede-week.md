@@ -59,10 +59,11 @@ Hierna heb ik mij bezig gehouden met het opzetten van een html canvas om hier me
 ```js
 const socket = io();
 const canvas = document.querySelector('canvas');
+const playerColors = ['red', 'blue', 'green', 'yellow'];
 const ctx = canvas.getContext('2d');
 ``` 
 
-Met dit stukje initialiseer ik de basis dingen, een socket connectie, een canvas waar alles in moet komen en de context van de canvas in mijn geval 2d.
+Met dit stukje initialiseer ik de basis dingen, een socket connectie, kleuren van de 4 spelers en een canvas waar alles in moet komen met de context van de canvas die in mijn geval 2d is.
 
 
 ```js
