@@ -1,2 +1,2 @@
-## Sidebar
+## Inhoud
 
