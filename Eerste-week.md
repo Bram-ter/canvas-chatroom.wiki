@@ -1,3 +1,4 @@
-## Week 1
+## Project opzet
 
-Ik ben als eerste bezig gegaan met het opzetten van een html canvas om hier met JavaScript een paar blokjes in te genereren. Tijdens dat ik hiermee bezig was ben ik ook alvast na gaan denken over wat voor game ik wilde maken en heb ik met hulp van chatGPT een paar bijhorende javascript libraries gevonden.
+Ik ben als eerste bezig gegaan met de basis die ik voor elk project op heb gezet deze minor, een simpele express server. Hierna heb ik mij bezig gehouden met het opzetten van een html canvas om hier met JavaScript een paar blokjes in te genereren. 
+
