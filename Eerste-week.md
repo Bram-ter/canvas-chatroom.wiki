@@ -103,14 +103,6 @@ requestAnimationFrame(redrawCanvas);
 De `redrawcanvas` functie is er om te zorgen dat bij elk frame het canvas te refreshen, en de blokjes opnieuw te tekenen. Hierbij is `ctx` het variabel voor de canvas context, en zorgt `clearRect` ervoor dat de blokjes worden verwijderd. Daarna word de drawplayers functie weer aangeroepen met aanpaste `players` data. Aan het einde heb je nog de `requestAnimationFrame` die ervoor zorgt dat de functie zichzelf blijft aanroepen zodat je een smooth animation idee krijgt.
 
 ```js
-socket.on('playerIndex', (index) => {
- playerIndex = index;
-});
-```
-
-Deze socket luistert naar een `playerIndex` event die de server verstuurd. Hierbij word het `playerIndex` variabel aangepast naar de index die de server meegeeft.
-
-```js
 document.addEventListener('keydown', (event) => {
 let x = 0;
 let y = 0;
@@ -135,6 +127,10 @@ socket.emit('playerMoved', { x, y });
 Bij het volgende stukje word er geluistert naar welke pijltoets er word ingedrukt, en op basis daarvan beweegt het blokje in de juiste richting 10 pixels die kant op. Daarna word de `playerMoved` naar de server geëmit om de positie te updaten. 
 
 ```js
+socket.on('playerIndex', (index) => {
+ playerIndex = index;
+});
+
 socket.on('playerMoved', ({ id, x, y }) => {
  players[id].x += x;
  players[id].y += y;
@@ -154,5 +150,11 @@ socket.on('playerDisconnected', (id) => {
 });
 ```
 
-En nu een paar sockets. de `playerMoved` socket luistert naar de `playerMoved` socket event die de server verstuurd. Hierbij word de positie van de speler aangepast met de x en y waardes die de server meegeeft. De `allPlayers` socket luistert naar de `allPlayers` socket event die de server verstuurd. Hierbij word de `players` variabel aangepast naar de data die de server meegeeft. De `newPlayer` socket luistert naar de `newPlayer` socket event die de server verstuurd. Hierbij word er een nieuwe speler toegevoegd aan het `players` variabel en zet de x en y op 0. En als laatste de `playerDisconnected` socket luistert naar de `playerDisconnected` socket event die de server verstuurd. Hierbij word de speler verwijderd uit het `players` variabel als de speler disconnect.
+En nu een paar sockets. 
+
+- De `playerMoved` socket luistert naar de `playerMoved` socket event die de server verstuurd. Hierbij word de positie van de speler aangepast met de x en y waardes die de server meegeeft. 
+- De `allPlayers` socket luistert naar de `allPlayers` socket event die de server verstuurd. Hierbij word de `players` variabel aangepast naar de data die de server meegeeft. 
+- De `newPlayer` socket luistert naar de `newPlayer` socket event die de server verstuurd. Hierbij word er een nieuwe speler toegevoegd aan het `players` variabel en zet de x en y op 0. 
+- En als laatste de `playerDisconnected` socket luistert naar de `playerDisconnected` socket event die de server verstuurd. Hierbij word de speler verwijderd uit het `players` variabel als de speler disconnect.
+- Deze socket luistert naar een `playerIndex` event die de server verstuurd. Hierbij word het `playerIndex` variabel aangepast naar de index die de server meegeeft.
 
