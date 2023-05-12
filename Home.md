@@ -11,4 +11,4 @@ Tijdens dit vak heb ik veel ideeën en dingen bedacht/uitgewerkt. Om te bepalen 
 - Could have
 - Won't have
 
-Img van mijn MoSCoW methode
+<img src="./img/moscow-methode.png" alt="Foto van mijn moscow">
