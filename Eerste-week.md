@@ -1,160 +1,37 @@
-## Project opzet
+## Week 1
 
-Ik ben als eerste bezig gegaan met de basis die ik voor elk project op heb gezet deze minor, een simpele express server met een socker.io connectie. Hierbij heb ik voor nu 1 event die de spelers aanmaakt en hun movement update maar de code daarvoor leg verder op de pagina uit. 
+Toen ik in de eerste week na ging denken over wat wilde maken, was het eerste wat in mij op kwam bij een real time applicatie een multiplayer spelletje. Hoewel we niet heel veel weken hadden, en ik nog nooit een real time applicatie heb gemaakt lijkt het mij wel leuk om te kijken of ik dit kan realiseren.
 
-Hieronder dus eerst de code voor mijn server:
+Ik heb een aantal ideeën onderzocht en hieronder genoteerd:
 
-```js
-import express from 'express';
-import http from 'http';
-import { Server } from 'socket.io';
-import routes from "./routes/routes.js";
-import playerMovement from "./events/playerMovement.js";
+### 4 player maze game, waar de eerste persoon die het midden bereikt wint. 
 
-const app = express();
-const server = http.createServer(app);
-const io = new Server(server);
-const port = process.env.PORT || 4200;
+1.  Mazes.js - A JavaScript library that generates maze-like puzzles using a variety of algorithms. It includes options for generating square mazes, and you can customize the size of the maze, the number of cells, and the algorithm used.
+    
+2.  EasyMaze - A lightweight JavaScript library that generates customizable mazes with a focus on simplicity. It supports square mazes and provides several customization options, including maze size, cell size, and color.
+    
+3.  MazeGenerator.js - A JavaScript library that generates mazes using a recursive backtracking algorithm. It supports square mazes and provides options for customizing the size and complexity of the maze.
+    
+4.  Phaser 3 - A game development framework for JavaScript that includes built-in support for generating maze-like levels. It provides a wide range of customization options, including support for square mazes, and can be used to build complex games with interactive elements.
 
-app.use(express.static("./public"));
-app.set('view engine', 'ejs');
-app.use(routes)
+<img src="./img/maze.png" alt="foto van een voorbeeld van een doolhof">
 
-io.on('connection', (socket, players, nextPlayerIndex) => {
- playerMovement(socket, io, players, nextPlayerIndex);
-});
+Voorbeeld van [https://www.the-art-of-web.com/javascript/maze-game/](https://www.the-art-of-web.com/javascript/maze-game/)
 
-server.listen(port, () => console.info(`App listening on port ${port}`));
-```
+### 4 player gauntlet like game
 
-De code is redelijk straight forward en maakt gebruikt van een mappenstructuur met een routes en controllers. Ook gebruik ik EJS als templating engine, en gebruik ik een `public` map voor alle static assets. Mijn bestandstructuur ziet er als volgend uit.
+1. Tijdens het sparren met de docent kwam dit naar boven en dit leek mij heel leuk om te realiseren. Hierbij is dan voor nu het idee om met een api monsters in te laden en een map op te zetten. Deze monsters komen dan op tijdsbasis de map binnenlopen en dan moet je samenwerken met andere spelers
 
-```bash
-├── app.js
-├── views
-│   ├── pages
-│   │   ├── index.ejs
-│   ├── partials
-│   │   ├── head.ejs
-├── events
-│   ├── **/*.js
-├── public
-│   ├── css
-│   │   ├── **/*.css
-│   ├── js
-│   │   ├── client.js
-│   │   ├── modules
-│   │   │   ├── **/*.js
-│   ├── fonts
-├── node_modules
-├── README.md
-├── LICENSE
-├── package.json
-├── package-lock.json 
-└── .gitignore
-```
+<img src="./img/gauntletgame.png" alt="foto van een 4 speler competitive game">
 
-Hierna heb ik mij bezig gehouden met het opzetten van een html canvas om hier met JavaScript een paar blokjes in te genereren. De code hieronder zorgt ervoor dat er een rood blokje op het canvas neer word gezet op coördinaat x: 0 en y: 0 en voor een tweede speler een blauw blokje met dezelfde coördinaten. 
-
-```js
-const socket = io();
-const canvas = document.querySelector('canvas');
-const ctx = canvas.getContext('2d');
-``` 
-
-Met dit stukje initialiseer ik de basis dingen, een socket connectie, een canvas waar alles in moet komen en de context van de canvas in mijn geval 2d.
+Voorbeeld van [https://www.raspberrypi.com/news/code-gauntlets-four-player-co-op-mode-wireframe-39/](https://www.raspberrypi.com/news/code-gauntlets-four-player-co-op-mode-wireframe-39/)
 
 
-```js
-let playerIndex;
-let players = {};
+### Bomberman like game
 
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
-```
+1. Later kreeg ik ook nog het idee dat het leuk zou zijn om een soort bomberman na te maken. Het idee kwam van een spel dat ik vroeger altijd op spele.nl speelde. Hierbij kon ik dan misschien met een api items in laden en dan de explosies en bommen zelf maken.
 
-Daarna zet ik een playerIndex globale `playerIndex` op, dit variabel gebruik ik om in andere functies aan te geven welke speler we het over hebben, rood is dus 1 en blauw is 2. Ook is er een `players` variabel die word gevuld met spelers door de server met een `allPlayers` socket event op de server.
+<img src="./img/bomberman-4.png" alt="foto van de bomberman game">
 
-``` js
-function drawPlayers(players) {
- for (const id in players) {
-  if (players.hasOwnProperty(id)) {
-  const player = players[id];
-  const color = id === socket.id ? 'red' : 'blue';
-  ctx.fillStyle = color;
-  ctx.fillRect(player.x, player.y, 20, 20);
-  }
- }
-}
-```
-
-De `drawplayers` functie zorgt ervoor dat de spelers op het canvas worden getekend. Dit gebeurt door een for loop die door de `players` variabel heen loopt en voor elke speler een blokje tekent op de coördinaten die de speler op dat moment heeft.
-
-```js
-function redrawCanvas() {
- ctx.clearRect(0, 0, canvas.width, canvas.height);
- drawPlayers(players);
- requestAnimationFrame(redrawCanvas);
-}
-
-requestAnimationFrame(redrawCanvas);
-```
-
-De `redrawcanvas` functie is er om te zorgen dat bij elk frame het canvas te refreshen, en de blokjes opnieuw te tekenen. Hierbij is `ctx` het variabel voor de canvas context, en zorgt `clearRect` ervoor dat de blokjes worden verwijderd. Daarna word de drawplayers functie weer aangeroepen met aanpaste `players` data. Aan het einde heb je nog de `requestAnimationFrame` die ervoor zorgt dat de functie zichzelf blijft aanroepen zodat je een smooth animation idee krijgt.
-
-```js
-document.addEventListener('keydown', (event) => {
-let x = 0;
-let y = 0;
-
-if (event.key === 'ArrowUp') {
- console.log('up')
- y = -10;
-} else if (event.key === 'ArrowDown') {
- console.log('down')
- y = 10;
-} else if (event.key === 'ArrowLeft') {
- console.log('left')
- x = -10;
-} else if (event.key === 'ArrowRight') {
- console.log('right')
- x = 10;
-}
-socket.emit('playerMoved', { x, y });
-});
-```
-
-Bij het volgende stukje word er geluistert naar welke pijltoets er word ingedrukt, en op basis daarvan beweegt het blokje in de juiste richting 10 pixels die kant op. Daarna word de `playerMoved` naar de server geëmit om de positie te updaten. 
-
-```js
-socket.on('playerIndex', (index) => {
- playerIndex = index;
-});
-
-socket.on('playerMoved', ({ id, x, y }) => {
- players[id].x += x;
- players[id].y += y;
-});
-
-socket.on('allPlayers', (allPlayers) => {
- console.log('allPlayers', allPlayers);
- players = allPlayers;
-});
-
-socket.on('newPlayer', (id) => {
- players[id] = { x: 0, y: 0 };
-});
-
-socket.on('playerDisconnected', (id) => {
- delete players[id];
-});
-```
-
-En nu een paar sockets. 
-
-- De `playerMoved` socket luistert naar de `playerMoved` socket event die de server verstuurd. Hierbij word de positie van de speler aangepast met de x en y waardes die de server meegeeft. 
-- De `allPlayers` socket luistert naar de `allPlayers` socket event die de server verstuurd. Hierbij word de `players` variabel aangepast naar de data die de server meegeeft. 
-- De `newPlayer` socket luistert naar de `newPlayer` socket event die de server verstuurd. Hierbij word er een nieuwe speler toegevoegd aan het `players` variabel en zet de x en y op 0. 
-- En als laatste de `playerDisconnected` socket luistert naar de `playerDisconnected` socket event die de server verstuurd. Hierbij word de speler verwijderd uit het `players` variabel als de speler disconnect.
-- Deze socket luistert naar een `playerIndex` event die de server verstuurd. Hierbij word het `playerIndex` variabel aangepast naar de index die de server meegeeft.
+Voorbeeld van [https://spele.nl/](https://spele.nl/)
 
