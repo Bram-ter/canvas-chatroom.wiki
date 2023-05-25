@@ -127,7 +127,7 @@ socket.on('chatMessage', (msg) => {
   });
 ```
 
-Dan nu de socket in the client side. De volgende socket zorgt ervoor dat de berichten die worden verstuurd door de gebruikers in de chat terecht komen. De eerste twee variabelen spreken redelijk voorzich, de eerste maakt een `li` aan en de tweede is de container voor de berichten. Met de regel daarna geef ik aan dat een `li` zijn textContent gelijk is aan de `msg.message` die de server meegeeft, en dat hij hem daarna moet toevoegen aan de `messageHistory` container.
+Dan nu de socket in the client side. De volgende socket zorgt ervoor dat de berichten die worden verstuurd door de gebruikers in de chat terecht komen. De eerste twee variabelen spreken redelijk voorzich, de eerste maakt een `li` aan en de tweede is de container voor de berichten. Met de regel daarna geef ik aan dat een `li` zijn textContent gelijk is aan de `msg.message` die de server meegeeft, en dat hij hem daarna moet toevoegen aan de `messageHistory` container. Als laatste kijk ik ook nog of het bericht dat gestuurd is van jouw is, zo ja dan komt er een class op waardoor hij er anders uitziet.
 
 ```js 
 socket.on('chatMessage', (msg) => {
@@ -136,6 +136,10 @@ socket.on('chatMessage', (msg) => {
 
   messageElement.textContent = `${msg.message}`;
   messageHistory.appendChild(messageElement);
+
+  if (msg.username === invisibleSpan.textContent) {
+    messageElement.classList.add('my-message');
+  }
 });
 ```
 
