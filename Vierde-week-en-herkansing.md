@@ -20,7 +20,7 @@ players[socket.id] = {
 };
 ```
 
-Ik heb de `playerColor` emit iets aangepast en ervoor gezorgd dat ook de speler zijn naam mee word gestuurd zodat niet alleen de kleur, maar ook de naam mee word gestuurd.
+Ik heb de `playerColor` emit iets aangepast en ervoor gezorgd dat ook de speler zijn naam mee word gestuurd zodat niet alleen de kleur, maar ook een naam boven het blokje verschijnt.
 
 Verder heb ik ook een nieuwe socket aangemaakt genaamd `updateName` en deze luistert naar de wat er word ingevuld in de alert op de client side. De naam word opgeslagen in een variabel genaamd `newName` en word geëmit naar de server. Op de server word de naam aangepast in het players object en doorgestuurd naar de client met de `playerNameUpdated` socket.
 
@@ -53,15 +53,84 @@ socket.on('playerNameUpdated', ({ playerId, name }) => {
 });
 ```
 
-
-
-
-
 ### Chatbubble boven de speler
 
+Het leek mij ook leuk om ervoor te zorgen dat de berichten die gebruikers naar elkaar zouden sturen ook in een chatbubble op het canvas zouden verschijnen, leuk voor als iemand de chat een keer niet open heeft.
+
+Ik ben begonnen met het maken van een submit event van het formulier. Deze heeft `e.preventDefault();` om ervoor te zorgen dat het herlaad probleem dat ik eerst had niet meer voorkomt. Hierna maak ik twee variabelen aan, het `message` variabele aan de value van het `messageInput` op en haalt alle witruimtes weg. Ik heb ook een `username` variabel aangemaakt die de textContent van het `invisibleSpan` element pakt. Dit is de naam die de gebruiker heeft ingevuld bij het laden van de pagina.
+
+Hierna word er gekeken of het bericht niet leeg is, zo ja dan word de `username` opgeslagen in de localStorage en word er een `chatMessage` en `bubbleMessage` geëmit naar de server. De `chatMessage` word gebruikt om de berichten in de chat te zetten, en de `bubbleMessage` word gebruikt om de berichten in de canvas chatbubble te zetten.
+
+En als laatste word de value van het `messageInput` leeg gemaakt zodat de gebruiker weer een nieuw bericht kan typen.
+
+```js
+const chat = document.querySelector('form');
+const messageInput = document.getElementById('message');
+const invisibleSpan = document.getElementById('username');
+
+chat.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const message = messageInput.value.trim();
+  const username = invisibleSpan.textContent;
+
+  if (message !== '') {
+    localStorage.setItem('username', username);
+
+    socket.emit('chatMessage', { username, message });
+    socket.emit('bubbleMessage', { message });
+
+    messageInput.value = '';
+  }
+});
+```
+
+Dit is dan het stukje op de server dat communiceert met het stukje op de client. Het eerste variabel `playerId` identificeert de speler zijn `socket.id`. Ook heb ik een `playerName` variabel die de naam van de speler pakt uit het players object. En daarna is er ook nog een `message` variabel die de `msg.message` pakt uit de `bubbleMessage` socket. Hierna word er een `bubbleMessage` socket geëmit naar de client met de al de values van deze variabelen.
+
+```js
+socket.on('bubbleMessage', (msg) => {
+    const playerId = socket.id;
+    const playerName = players[playerId].name;
+    const message = `${msg.message}`;
+  
+    io.emit('bubbleMessage', { senderId: playerId, username: playerName, message });
+  });
+```
+
+In het stukje client side code wordt de `senderId` toegewezen aan de `msg.senderId` dat het ID is van degene die een bericht heeft gestuurd. Hierna check ik met een if statement of de `senderId` overeenkomt met de `socket.id` van de player in het `players` object. Als deze overeenkomen, dan wordt het bericht `msg.message` toegewezen aan de `message` variabel van de speler in het `players` object.
+
+```js
+socket.on('bubbleMessage', (msg) => {
+  const senderId = msg.senderId;
+  if (players[senderId]) {
+    players[senderId].message = msg.message;
+  }
+});
+```
 
 ### Aanpasbare chatnaam
 
+Deze is niet heel spannend, maar wel belangrijk. Doormiddel van een button in UI heb ik ervoor gezorgt dat de gebruiker bij het openen van de chat zijn naam kan veranderen. De alert word dan opnieuw geopent, en omdat het dezelfde functie is als je gebruikt voor het maken van je naam word het hele riedeltje van hierboven opnieuw uitgevoerd en dus word ook je naam in de canvas opnieuw gezet.
+
+```js
+changeNameButton.addEventListener('click', showAlert);
+```
 
 ### Refresh probleem fix
+
+Deze is ook niet heel uitgebreid maar wel belangrijk. In mijn vorige heb ik de chat toggleable gemaakt met de enter key, omdat dit normaal ook een knop is om je bericht te verzende gingen er veel dingen kapot. Ook had ik een functie die de chat/canvas zou refreshen bij elk toegevoegd bericht daardoor gingen er veel dingen kapot. Daarom heb ik ervoor gekozen om dat deel eruit te slopen en de chat met de Z knop aan te zetten, en doormiddel van een kruisje rechtsboven weer uit te zetten.
+
+```js
+const chatWindow = document.querySelector('body main section');
+const closeButton = document.getElementById('close-button');
+
+document.addEventListener('keyup', (e) => {
+  if (e.key === 'z' || e.key === 'Z') {
+    chatWindow.classList.add('show');
+  }
+});
+
+closeButton.addEventListener('click', () => {
+  chatWindow.classList.remove('show');
+});
+```
 
