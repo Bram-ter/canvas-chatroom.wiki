@@ -118,8 +118,10 @@ socket.on('bubbleMessage', (msg) => {
 
 Hetgene wat bij de oplevering niet heel lekker ging was mijn chat. Daarom heb ik deze week veel tijd gestoken in het werkend krijgen van de chat. Hierbij liep ik tegen een probleempje aan dat ik mijn chat berichten en bubble berichten door elkaar haalde waardoor hij twee berichten uit zou spugen in de chat, op de volgende manier:
 
+```
 Bram: Bram: hallo
 Bram: hallo
+```
 
 Daarom heb ik de twee berichten opgedeeld in twee verschillende sockets, de `chatMessage` and de `bubbleMessage`. Omdat ze redelijk hetzelde doen lijken ze ook een beetje op elkaar. De `chatMessage` socket doet hetzelfde als die van de bubbleMessage alleen emit hij minder data mee terug naar de gebruiker.  
 
