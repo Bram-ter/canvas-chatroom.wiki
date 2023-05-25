@@ -5,6 +5,7 @@ In de laatste vierde week heb ik mij gericht op het werkend krijgen/uitbreiden v
 - De chatnaam van de speler moet ook boven de speler in de canvas komen te staan.
 - De berichten uit de chat moeten ook in een soort chatbubble boven de speler komen te staan.
 - Een werkende chat.
+- Een chat history toevoegen.
 - In de chat moet de speler zijn naam weer aan moeten passen, en moet dit ook worden vervangen in de canvas.
 - Fix het refresh probleem dat ik eerst had bij het verzenden van een bericht.
 
@@ -97,13 +98,18 @@ socket.on('bubbleMessage', (msg) => {
   });
 ```
 
-In het stukje client side code wordt de `senderId` toegewezen aan de `msg.senderId` dat het ID is van degene die een bericht heeft gestuurd. Hierna check ik met een if statement of de `senderId` overeenkomt met de `socket.id` van de player in het `players` object. Als deze overeenkomen, dan wordt het bericht `msg.message` toegewezen aan de `message` variabel van de speler in het `players` object.
+In het stukje client side maak ik eerst een variabel die de tijd dat de bubble gezien moet worden weergeeft. Daarna wordt de code `senderId` toegewezen aan de `msg.senderId` dat het ID is van degene die een bericht heeft gestuurd. Hierna check ik met een if statement of de `senderId` overeenkomt met de `socket.id` van de player in het `players` object. Als deze overeenkomen, dan wordt het bericht `msg.message` toegewezen aan de `message` variabel van de speler in het `players` object. En als laatste maak ik met een `setTimeout` de `message` variabel weer leeg nadat de tijd van het `bubbleDuration` variabel is verstreken.
 
 ```js
 socket.on('bubbleMessage', (msg) => {
+  const bubbleDuration = 5000;
   const senderId = msg.senderId;
   if (players[senderId]) {
     players[senderId].message = msg.message;
+
+    setTimeout(() => {
+      players[senderId].message = null;
+    }, bubbleDuration);
   }
 });
 ```
@@ -135,10 +141,87 @@ socket.on('chatMessage', (msg) => {
   const messageHistory = document.getElementById('messageHistory');
 
   messageElement.textContent = `${msg.message}`;
+
+  const beforeElement = document.createElement('span');
+  beforeElement.classList.add('message-before');
+  beforeElement.style.backgroundColor = msg.color;
+
+  messageElement.prepend(beforeElement);
   messageHistory.appendChild(messageElement);
 
   if (msg.username === invisibleSpan.textContent) {
     messageElement.classList.add('my-message');
+  }
+});
+```
+
+### Chat history
+
+Wat mij ook leuk leek was om te kijken of ik ervoor kon zorgen dat nieuwe spelers ook zouden kunnen kijken wat er gezegd is in de chat. En dan ook denkend aan wie en welke kleur zij waren.
+
+De socket is eigenlijk hetzelfde als degene in het werkende chat voorbeeld van hierboven, alleen heb ik hier functionalieit aantoe gevoegd zodat de naam, kleur en het bericht van de speler toegevoegd worden aan de array bij een bericht. Daarna ook een kleine if statement die ervoor zorgt dat de array niet groter word dan 50 berichten.
+
+```js
+let chatHistory = [];
+
+socket.on('chatMessage', (msg) => {
+    const playerId = socket.id;
+    const playerName = players[playerId].name;
+    const message = `${playerName}: ${msg.message}`;
+
+    chatHistory.push({ username: playerName, color: players[playerId].color, message });
+
+    if (chatHistory.length > 50) {
+      chatHistory.shift();
+    }
+  
+    io.emit('chatMessage', { username: playerName, color: players[playerId].color, message });
+  });
+```
+
+De volgende socket zorgt ervoor dat de chat history word opgehaald en verstuurd naar de client. Hierbij word de `chatHistory` array meegegeven aan de client als hij connect.
+
+```js
+// Server side
+socket.on('getChatHistory', () => {
+    socket.emit('chat history', chatHistory);
+  });
+
+// Client side
+socket.on('connect', () => {
+  const reconnectMessage = document.querySelector('body > p');
+  if (reconnectMessage) {
+    reconnectMessage.style.display = 'none';
+  }
+
+  socket.emit('getChatHistory');
+});
+```
+
+Het volgende stukje is een volledig nieuwe socket en zorgt ervoor dat de data uit de `chatHistory` word toegevoegd aan het element met de id `messageHistory` wat in dit geval de chat is dus. Hierbij maak ik een for loop die over alle elementen in de `chatHistory` array heen looped en voor elk bericht een `li` element aanmaakt. Daarna word er een `span` element aangemaakt die de kleur van de speler zijn blokje heeft. Deze word toegevoegd aan het `li` element en deze heb ik met CSS zo gepositioneerd dat het op een soort profielfoto lijkt. Daarna word de `textContent` van het `li` element gelijk aan het bericht dat de speler heeft gestuurd. Als laatste kijk ik ook nog of het bericht dat gestuurd is van jouw is, zo ja dan komt er een class op waardoor hij er anders uitziet dan andere berichten.
+
+```js
+socket.on('chat history', storedChatHistory => {
+  chatHistory = storedChatHistory;
+
+  const messageHistory = document.getElementById('messageHistory');
+  messageHistory.innerHTML = '';
+
+  for (const msg of chatHistory) {
+    const messageElement = document.createElement('li');
+    messageElement.textContent = `${msg.message}`;
+
+    const beforeElement = document.createElement('span');
+    beforeElement.classList.add('message-before');
+    beforeElement.style.backgroundColor = msg.color;
+
+    messageElement.prepend(beforeElement);
+
+    if (msg.username === invisibleSpan.textContent) {
+      messageElement.classList.add('my-message');
+    }
+
+    messageHistory.appendChild(messageElement);
   }
 });
 ```
@@ -153,15 +236,17 @@ changeNameButton.addEventListener('click', showAlert);
 
 ### Refresh probleem fix
 
-Deze is ook niet heel uitgebreid maar wel belangrijk. In mijn vorige heb ik de chat toggleable gemaakt met de enter key, omdat dit normaal ook een knop is om je bericht te verzende gingen er veel dingen kapot. Ook had ik een functie die de chat/canvas zou refreshen bij elk toegevoegd bericht daardoor gingen er veel dingen kapot. Daarom heb ik ervoor gekozen om dat deel eruit te slopen en de chat met de Z knop aan te zetten, en doormiddel van een kruisje rechtsboven weer uit te zetten.
+Deze is ook niet heel uitgebreid maar wel belangrijk. In mijn vorige heb ik de chat toggleable gemaakt met de enter key, omdat dit normaal ook een knop is om je bericht te verzende gingen er veel dingen kapot. Ook had ik een functie die de chat/canvas zou refreshen bij elk toegevoegd bericht daardoor gingen er veel dingen kapot. Daarom heb ik ervoor gekozen om dat deel eruit te slopen en de chat met de Z knop aan te zetten, en doormiddel van een kruisje rechtsboven weer uit te zetten. Ook word bij het openen van de chat de tooltip voor de shortcut verborgen.
 
 ```js
 const chatWindow = document.querySelector('body main section');
 const closeButton = document.getElementById('close-button');
+const chatShortcut = document.querySelector('footer');
 
 document.addEventListener('keyup', (e) => {
   if (e.key === 'z' || e.key === 'Z') {
     chatWindow.classList.add('show');
+    chatShortcut.classList.add('hidden');
   }
 });
 
