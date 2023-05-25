@@ -4,6 +4,7 @@ In de laatste vierde week heb ik mij gericht op het werkend krijgen/uitbreiden v
 
 - De chatnaam van de speler moet ook boven de speler in de canvas komen te staan.
 - De berichten uit de chat moeten ook in een soort chatbubble boven de speler komen te staan.
+- Een werkende chat.
 - In de chat moet de speler zijn naam weer aan moeten passen, en moet dit ook worden vervangen in de canvas.
 - Fix het refresh probleem dat ik eerst had bij het verzenden van een bericht.
 
@@ -104,6 +105,37 @@ socket.on('bubbleMessage', (msg) => {
   if (players[senderId]) {
     players[senderId].message = msg.message;
   }
+});
+```
+
+### Een werkende chat
+
+Hetgene wat bij de oplevering niet heel lekker ging was mijn chat. Daarom heb ik deze week veel tijd gestoken in het werkend krijgen van de chat. Hierbij liep ik tegen een probleempje aan dat ik mijn chat berichten en bubble berichten door elkaar haalde waardoor hij twee berichten uit zou spugen in de chat, op de volgende manier:
+
+Bram: Bram: hallo
+Bram: hallo
+
+Daarom heb ik de twee berichten opgedeeld in twee verschillende sockets, de `chatMessage` and de `bubbleMessage`. Omdat ze redelijk hetzelde doen lijken ze ook een beetje op elkaar. De `chatMessage` socket doet hetzelfde als die van de bubbleMessage alleen emit hij minder data mee terug naar de gebruiker.  
+
+```js
+socket.on('chatMessage', (msg) => {
+    const playerId = socket.id;
+    const playerName = players[playerId].name;
+    const message = `${playerName}: ${msg.message}`;
+  
+    io.emit('chatMessage', { username: playerName, message });
+  });
+```
+
+Dan nu de socket in the client side. De volgende socket zorgt ervoor dat de berichten die worden verstuurd door de gebruikers in de chat terecht komen. De eerste twee variabelen spreken redelijk voorzich, de eerste maakt een `li` aan en de tweede is de container voor de berichten. Met de regel daarna geef ik aan dat een `li` zijn textContent gelijk is aan de `msg.message` die de server meegeeft, en dat hij hem daarna moet toevoegen aan de `messageHistory` container.
+
+```js 
+socket.on('chatMessage', (msg) => {
+  const messageElement = document.createElement('li');
+  const messageHistory = document.getElementById('messageHistory');
+
+  messageElement.textContent = `${msg.message}`;
+  messageHistory.appendChild(messageElement);
 });
 ```
 
