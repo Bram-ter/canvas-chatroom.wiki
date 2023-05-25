@@ -74,7 +74,7 @@ canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
 ```
 
-Daarna zet ik een playerIndex globale `playerIndex` op, dit variabel gebruik ik om in andere functies aan te geven welke speler we het over hebben, rood is dus 1 en blauw is 2. Ook is er een `players` variabel die word gevuld met spelers door de server met een `allPlayers` socket event op de server.
+Daarna zet ik een globale `playerIndex` op, dit variabel gebruik ik om in andere functies aan te geven welke speler we het over hebben, rood is dus 1 en blauw is 2. Ook is er een `players` variabel die word gevuld met spelers door de server met een `allPlayers` socket event op de server.
 
 ``` js
 function drawPlayers(players) {
