@@ -2,11 +2,11 @@
 
 In de laatste vierde week heb ik mij gericht op het werkend krijgen/uitbreiden van mijn chat. Hiervoor had ik de afgelopen week het volgende op mijn lijstje staan.
 
-- De chatnaam van de speler moet ook boven de speler in de canvas komen te staan.
-- De berichten uit de chat moeten ook in een soort chatbubble boven de speler komen te staan.
-- Een werkende chat.
-- Een chat history toevoegen.
-- In de chat moet de speler zijn naam weer aan moeten passen, en moet dit ook worden vervangen in de canvas.
+- De chatnaam van de speler moet boven de speler in de canvas komen te staan.
+- De berichten uit de chat moeten in een soort chatbubble boven de speler komen te staan.
+- Een werkende chat waar berichten worden weergegeven, en wie het heeft gezegd (blokje en naam).
+- Een chat history toevoegen die ook meescrolt met nieuwe berichten.
+- In de chat moet de speler zijn naam weer aan kunnen passen, de naam moet ook aangepast worden in de canvas.
 - Fix het refresh probleem dat ik eerst had bij het verzenden van een bericht.
 
 ### Chatnaam boven de speler
@@ -24,7 +24,7 @@ players[socket.id] = {
 
 Ik heb de `playerColor` emit iets aangepast en ervoor gezorgd dat ook de speler zijn naam mee word gestuurd zodat niet alleen de kleur, maar ook een naam boven het blokje verschijnt.
 
-Verder heb ik ook een nieuwe socket aangemaakt genaamd `updateName` en deze luistert naar de wat er word ingevuld in de alert op de client side. De naam word opgeslagen in een variabel genaamd `newName` en word geëmit naar de server. Op de server word de naam aangepast in het players object en doorgestuurd naar de client met de `playerNameUpdated` socket.
+Verder heb ik ook een nieuwe socket aangemaakt genaamd `updateName` en deze luistert naar de wat er word ingevuld in de alert op de client side. De naam word opgeslagen in een variabel genaamd `newName` en word geëmit naar de server. De functie checkt dan met een if statement of value van `newName` niet leeg is, en zet hij de naam naar de localStorage, verstopt hij de modal weer en op de server word de naam aangepast in het players object en doorgestuurd naar de client met de `playerNameUpdated` socket.
 
 ```js
 // Server side
@@ -37,12 +37,19 @@ socket.on('updateName', (name) => {
 });
 
 // Client side
-function showAlert() {
-  const newName = prompt('Please enter your name:');
-  if (newName) {
+function submitName() {
+  const nameInput = document.getElementById("nameInput");
+  const newName = nameInput.value.trim();
+
+  if (newName !== '') {
     invisibleSpan.textContent = newName;
     localStorage.setItem('username', newName);
     socket.emit('updateName', newName);
+    chatShortcut.classList.add('show');
+    hideModal();
+    nameSubmitted = true;
+  } else {
+    alert('Name cannot be blank. Please try again.');
   }
 }
 ```
@@ -135,7 +142,7 @@ socket.on('chatMessage', (msg) => {
   });
 ```
 
-Dan nu de socket in the client side. De volgende socket zorgt ervoor dat de berichten die worden verstuurd door de gebruikers in de chat terecht komen. De eerste twee variabelen spreken redelijk voorzich, de eerste maakt een `li` aan en de tweede is de container voor de berichten. Met de regel daarna geef ik aan dat een `li` zijn textContent gelijk is aan de `msg.message` die de server meegeeft, en dat hij hem daarna moet toevoegen aan de `messageHistory` container. Als laatste kijk ik ook nog of het bericht dat gestuurd is van jouw is, zo ja dan komt er een class op waardoor hij er anders uitziet.
+Dan nu de socket in the client side. De volgende socket zorgt ervoor dat de berichten die worden verstuurd door de gebruikers in de chat terecht komen. De eerste twee variabelen spreken redelijk voorzich, de eerste maakt een `li` aan en de tweede is de container voor de berichten. Met de regel daarna geef ik aan dat een `li` zijn textContent gelijk is aan de `msg.message` die de server meegeeft, en dat hij hem daarna moet toevoegen aan de `messageHistory` container. Ook kijk ik nog of het bericht dat gestuurd is van jouw is, zo ja dan komt er een class op waardoor hij er anders uitziet. En als allerlaatste roep ik de `autoScroll` functie aan die ervoor zorgt dat de chat automatisch naar beneden scrollt als er een nieuw bericht is.
 
 ```js 
 socket.on('chatMessage', (msg) => {
@@ -154,7 +161,14 @@ socket.on('chatMessage', (msg) => {
   if (msg.username === invisibleSpan.textContent) {
     messageElement.classList.add('my-message');
   }
+
+  autoScroll();
 });
+
+function autoScroll() {
+  const messageHistory = document.getElementById('messageHistory');
+  messageHistory.scrollTop = messageHistory.scrollHeight;
+}
 ```
 
 ### Chat history
@@ -233,7 +247,7 @@ socket.on('chat history', storedChatHistory => {
 Deze is niet heel spannend, maar wel belangrijk. Doormiddel van een button in UI heb ik ervoor gezorgt dat de gebruiker bij het openen van de chat zijn naam kan veranderen. De alert word dan opnieuw geopent, en omdat het dezelfde functie is als je gebruikt voor het maken van je naam word het hele riedeltje van hierboven opnieuw uitgevoerd en dus word ook je naam in de canvas opnieuw gezet.
 
 ```js
-changeNameButton.addEventListener('click', showAlert);
+changeNameButton.addEventListener('click', showModal);
 ```
 
 ### Refresh probleem fix
@@ -246,7 +260,7 @@ const closeButton = document.getElementById('close-button');
 const chatShortcut = document.querySelector('footer');
 
 document.addEventListener('keyup', (e) => {
-  if (e.key === 'z' || e.key === 'Z') {
+  if ((e.key === 'z' || e.key === 'Z') && nameSubmitted) {
     chatWindow.classList.add('show');
     chatShortcut.classList.add('hidden');
   }
