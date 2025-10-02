@@ -1,4 +1,4 @@
-## Week 4 / Herkansing
+## Week 4
 
 In de laatste vierde week heb ik mij gericht op het werkend krijgen/uitbreiden van mijn chat. Hiervoor had ik de afgelopen week het volgende op mijn lijstje staan.
 
